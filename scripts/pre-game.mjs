@@ -182,12 +182,7 @@ async function main() {
     const needsBet = activePlayers.filter(p => !bettorIds.has(p.id));
 
     if (needsBet.length === 0) {
-      // כולם כבר המרו — סמן משחק כ"טופל" כדי שהגייט לא ימשיך לבדוק אותו
-      if (!isLeague) continue; // רק בליגה (league_schedule)
-      await supabase.from('league_schedule')
-        .update({ pre_game_done: true })
-        .eq('id', game.external_game_id);
-      console.log(`All bets placed for ${game.home_team} vs ${game.away_team} — marked pre_game_done`);
+      console.log(`All bets placed for ${game.home_team} vs ${game.away_team} — skipping`);
       continue;
     }
 
@@ -248,13 +243,7 @@ async function main() {
       }
     }
 
-    // כל ההימורים הוצבו — סמן משחק כ"טופל"
-    if (isLeague) {
-      await supabase.from('league_schedule')
-        .update({ pre_game_done: true })
-        .eq('id', game.external_game_id);
-      console.log(`pre_game_done=true for ${game.home_team} vs ${game.away_team}`);
-    }
+    console.log(`Auto-bet complete for ${game.home_team} vs ${game.away_team}`);
   }
 
   console.log('Done.');
